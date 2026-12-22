@@ -90,7 +90,7 @@ cd yf-v0.1.1-windows-x86_64
 2. 触发方式二选一：
    - 推送 tag：`git tag v<version> && git push origin v<version>`；
    - 或在 Actions 页面 / CLI 手动触发：`gh workflow run release.yml --repo maliang/yuanfang-rs --ref master -f version=<version>`；
-3. 工作流在 ubuntu（linux-x86_64）、macos-14（darwin-aarch64 + darwin-x86_64 交叉/双目标构建）、windows（windows-x86_64）矩阵执行 `cargo build --release --locked`，由 `scripts/package-release.py` 打包归档并生成 sha256；
+3. 工作流在 ubuntu（linux-x86_64）、macos-15（darwin-aarch64 arm64）、macos-15-intel（darwin-x86_64）、windows（windows-x86_64）矩阵执行 `cargo build --release --locked`，由 `scripts/package-release.py` 打包归档并生成 sha256；
 4. `publish` job 校验四个平台资产齐全与 sha256，上传到本仓库 GitHub Release `v<version>`，再用 `scripts/update-latest.py` **原子生成/合并 `latest.json`**（要求四平台齐全才写入；同版本补发时保留已有其它平台条目）并推送 `main`；
 5. 在 `maliang/yuanfang-rs` 仓库需配置 Actions secret **`YF_RELEASE_TOKEN`**：对 `maliang/yuanfang-release` 有 `repo` 写权限的 token（本仓库 PRIVATE secrets 不提交到公开仓库）。
 
