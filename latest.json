@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "published_at": "2026-12-22T05:56:42Z",
+  "notes": "元芳 v0.1.0 正式发行版：新增发行渠道版本检查与自动/手动更新（CLI/HTTP/Web），支持 HTTPS 白名单与 SSRF 防护、语义化版本比较、sha256 校验、原子替换+旧版备份+失败回滚，以及复用 selfmod 重启助手的受控重启与健康检查。",
+  "min_version": "0.1.0",
+  "assets": {
+    "darwin-aarch64": {
+      "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.1.0/yuanfang-v0.1.0-darwin-aarch64",
+      "sha256": "d146a4be8ff6ca12ff0a964849b65cc4b1c530ee949b29e02bfad3ac1b8e8d5f",
+      "size": 12151600
+    }
+  }
+}
