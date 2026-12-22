@@ -7,8 +7,8 @@
   "assets": {
     "darwin-aarch64": {
       "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.1.0/yuanfang-v0.1.0-darwin-aarch64",
-      "sha256": "d146a4be8ff6ca12ff0a964849b65cc4b1c530ee949b29e02bfad3ac1b8e8d5f",
-      "size": 12151600
+      "sha256": "03db56fac7115e92962b5a093e51a18fb17b0b35e2cc1197a5852edb80014cfe",
+      "size": 12168080
     }
   }
 }
