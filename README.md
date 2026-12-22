@@ -91,7 +91,7 @@ gh release create v0.2.0 /tmp/yuanfang-v0.2.0-darwin-aarch64 \
   - `auto_apply=false`（默认谨慎关闭；开启后自动下载校验并替换当前可执行文件、受控重启）；
   - `max_manifest_bytes` / `max_download_bytes` / `allowed_hosts`。
 - CLI：`yuanfang update check [--json]`（只读）、`yuanfang update apply --yes [--no-restart]`（管理员/显式确认）。
-- HTTP：`GET /v1/update/status`、`GET /v1/update/check`、`POST /v1/update/apply`（管理员并审计）。
+- HTTP：`GET /update/status`、`GET /update/check`、`POST /update/apply`（管理员并审计）。
 - Web：顶栏版本/更新按钮与「设置 → 版本更新」显示当前版本、有可用更新提示、检查更新、立即更新（member 只读）。
 - 安全：仅 HTTPS 公网白名单主机，禁用清单重定向；资产下载限制重定向与大小、强制 sha256；替换可执行文件前确认目标路径与权限，原子替换并备份旧版，失败自动回滚；不经 shell 执行。
 
