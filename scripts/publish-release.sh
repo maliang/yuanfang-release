@@ -82,7 +82,7 @@ fi
 
 echo "==> 构建 ${REPO_DIR} (${TAG}, ${PLATFORM})"
 (cd "$REPO_DIR" && cargo build --release --locked)
-BIN="$REPO_DIR/target/release/yuanfang"
+BIN="$REPO_DIR/target/release/yf"
 if [[ "$PLATFORM" == windows-* ]]; then
   BIN="${BIN}.exe"
 fi
@@ -93,7 +93,7 @@ fi
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
-ASSET_NAME="yuanfang-${TAG}-${PLATFORM}"
+ASSET_NAME="yf-${TAG}-${PLATFORM}"
 if [[ "$PLATFORM" == windows-* ]]; then
   ASSET_NAME="${ASSET_NAME}.exe"
 fi
