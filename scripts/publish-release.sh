@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# 元芳发行发布脚本：
-#   构建 release 产物 → 计算 sha256/size → 创建/更新 GitHub Release 并上传当前平台资产
-#   → 原子更新 yuanfang-release 仓库 latest.json → 提交并推送发行仓库 main。
+# 元芳单平台发行脚本（补充手段；完整三端发布请使用 GitHub Actions 多平台工作流 .github/workflows/release.yml）：
+#   构建当前平台 release 二进制 → 打包 yf-v<version>-<platform>.tar.gz/.zip（含 CLI+Web）与 sha256
+#   → 上传 GitHub Release → 合并更新 yuanfang-release/latest.json（不丢失同版本已有平台条目）
+#   → 提交并推送发行仓库 main。
 #
 # 用法（在 yuanfang-release 仓库克隆内运行，或通过 --release-dir 指定）：
-#   scripts/publish-release.sh --repo-dir ../yuanfang-rs [--version 0.1.0] \
+#   scripts/publish-release.sh --repo-dir ../yuanfang-rs [--version 0.1.1] \
 #       [--platform darwin-aarch64] [--notes "..."] [--min-version 0.1.0]
 #
+# 注意：本脚本只构建并上传当前构建机平台，不会伪造未构建平台。
 # 依赖：cargo、git、gh（已登录且有 repo scope）、python3、shasum 或 sha256sum。
 set -euo pipefail
 
@@ -31,7 +33,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-SCRIPT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 if [[ -z "$RELEASE_DIR" ]]; then
   if [[ -f "$SCRIPT_ROOT/latest.json" ]]; then
     RELEASE_DIR="$SCRIPT_ROOT"
@@ -80,6 +83,15 @@ if [[ -z "$PLATFORM" ]]; then
   PLATFORM="${os}-${arch}"
 fi
 
+PACKAGE_SCRIPT="$SCRIPT_DIR/package-release.py"
+UPDATE_SCRIPT="$SCRIPT_DIR/update-latest.py"
+[[ -f "$PACKAGE_SCRIPT" ]] || PACKAGE_SCRIPT="$REPO_DIR/scripts/package-release.py"
+[[ -f "$UPDATE_SCRIPT" ]] || UPDATE_SCRIPT="$REPO_DIR/scripts/update-latest.py"
+if [[ ! -f "$PACKAGE_SCRIPT" || ! -f "$UPDATE_SCRIPT" ]]; then
+  echo "缺少打包脚本 package-release.py / update-latest.py" >&2
+  exit 1
+fi
+
 echo "==> 构建 ${REPO_DIR} (${TAG}, ${PLATFORM})"
 (cd "$REPO_DIR" && cargo build --release --locked)
 BIN="$REPO_DIR/target/release/yf"
@@ -93,24 +105,26 @@ fi
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
-ASSET_NAME="yf-${TAG}-${PLATFORM}"
-if [[ "$PLATFORM" == windows-* ]]; then
-  ASSET_NAME="${ASSET_NAME}.exe"
-fi
-STAGED_ASSET="$TMP_DIR/$ASSET_NAME"
-cp "$BIN" "$STAGED_ASSET"
-chmod 755 "$STAGED_ASSET" 2>/dev/null || true
+DIST_DIR="$TMP_DIR/dist"
+python3 "$PACKAGE_SCRIPT" \
+  --version "$VERSION" \
+  --platform "$PLATFORM" \
+  --binary "$BIN" \
+  --out "$DIST_DIR" \
+  --repo-root "$REPO_DIR"
 
-if command -v shasum >/dev/null 2>&1; then
-  SHA="$(shasum -a 256 "$STAGED_ASSET" | awk '{print $1}')"
-else
-  SHA="$(sha256sum "$STAGED_ASSET" | awk '{print $1}')"
+FMT="tar.gz"
+if [[ "$PLATFORM" == windows-* ]]; then FMT="zip"; fi
+ASSET_NAME="yf-${TAG}-${PLATFORM}.${FMT}"
+ASSET_PATH="$DIST_DIR/$ASSET_NAME"
+ASSET_SHA_PATH="${ASSET_PATH}.sha256"
+if [[ ! -f "$ASSET_PATH" ]]; then
+  echo "未生成发行包：$ASSET_PATH" >&2
+  exit 1
 fi
-SIZE="$(wc -c < "$STAGED_ASSET" | tr -d ' ')"
-ASSET_URL="https://github.com/${RELEASE_REPO}/releases/download/${TAG}/${ASSET_NAME}"
 PUBLISHED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 if [[ -z "$NOTES" ]]; then
-  NOTES="元芳 ${TAG}（${PLATFORM}）发行版：更新检查、手动/自动更新、sha256 校验、原子替换与失败回滚。"
+  NOTES="元芳 ${TAG}（${PLATFORM}）发行包：yf CLI + 内嵌 Web 控制台；含 sha256 校验、自动/手动更新与失败回滚（Windows 手动替换）。"
 fi
 
 if [[ -z "$RELEASE_DIR/latest.json" && ! -d "$RELEASE_DIR/.git" ]]; then
@@ -118,40 +132,26 @@ if [[ -z "$RELEASE_DIR/latest.json" && ! -d "$RELEASE_DIR/.git" ]]; then
   exit 1
 fi
 
-echo "==> 上传 GitHub Release 资产 ${ASSET_NAME} (${SIZE} 字节, sha256 ${SHA})"
+echo "==> 上传 GitHub Release 资产 ${ASSET_NAME}"
 if gh release view "$TAG" --repo "$RELEASE_REPO" >/dev/null 2>&1; then
-  gh release upload "$TAG" "${STAGED_ASSET}#${ASSET_NAME}" --repo "$RELEASE_REPO" --clobber
+  gh release upload "$TAG" "${ASSET_PATH}#${ASSET_NAME}" "${ASSET_SHA_PATH}#${ASSET_NAME}.sha256" \
+    --repo "$RELEASE_REPO" --clobber
 else
-  gh release create "$TAG" "${STAGED_ASSET}#${ASSET_NAME}" --repo "$RELEASE_REPO" \
-    --title "元芳 ${TAG}" --notes "$NOTES"
+  gh release create "$TAG" "${ASSET_PATH}#${ASSET_NAME}" "${ASSET_SHA_PATH}#${ASSET_NAME}.sha256" \
+    --repo "$RELEASE_REPO" --title "元芳 ${TAG}" --notes "$NOTES"
 fi
 
-echo "==> 更新 latest.json"
-python3 - "$RELEASE_DIR/latest.json" "$VERSION" "$TAG" "$PUBLISHED_AT" "$NOTES" "$PLATFORM" "$ASSET_URL" "$SHA" "$SIZE" "$MIN_VERSION" <<'PY'
-import json, os, sys
-(path, version, tag, published_at, notes, platform, url, sha, size, min_version) = sys.argv[1:]
-data = {}
-if os.path.exists(path):
-    try:
-        data = json.load(open(path, encoding="utf-8"))
-    except Exception:
-        data = {}
-if data.get("version") != version:
-    assets = {}
-else:
-    assets = data.get("assets") if isinstance(data.get("assets"), dict) else {}
-assets[platform] = {"url": url, "sha256": sha, "size": int(size)}
-data.update({
-    "version": version,
-    "tag": tag,
-    "published_at": published_at,
-    "notes": notes,
-    "min_version": min_version,
-    "assets": assets,
-})
-with open(path, "w", encoding="utf-8") as f:
-    f.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-PY
+echo "==> 原子更新 latest.json"
+python3 "$UPDATE_SCRIPT" \
+  --latest "$RELEASE_DIR/latest.json" \
+  --version "$VERSION" \
+  --tag "$TAG" \
+  --published-at "$PUBLISHED_AT" \
+  --notes "$NOTES" \
+  --min-version "$MIN_VERSION" \
+  --dist "$DIST_DIR" \
+  --repo "$RELEASE_REPO" \
+  --allow-partial
 
 if [[ -d "$RELEASE_DIR/.git" ]]; then
   (
@@ -167,4 +167,4 @@ if [[ -d "$RELEASE_DIR/.git" ]]; then
 else
   echo "提示：RELEASE_DIR 非 git 仓库，仅更新了本地 latest.json"
 fi
-echo "==> 完成：${ASSET_URL}"
+echo "==> 完成：https://github.com/${RELEASE_REPO}/releases/download/${TAG}/${ASSET_NAME}"

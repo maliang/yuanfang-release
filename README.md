@@ -1,6 +1,6 @@
 # 元芳发行渠道（yuanfang-release）
 
-元芳（Yuanfang，官方 CLI 简称 `yf`；`yuanfang` 保留为兼容别名）的**正式公开发行渠道**：本仓库维护发行清单 `latest.json` 与各平台发布产物（GitHub Release）。元芳守护进程通过以下 raw URL 检查版本：
+元芳（Yuanfang，官方 CLI 简称 **`yf`**；`yuanfang` 保留为兼容别名/兼容二进制）的**正式公开发行渠道**：本仓库维护发行清单 `latest.json` 与各平台发布产物（GitHub Release）。客户端通过以下 raw URL 检查版本：
 
 ```
 https://raw.githubusercontent.com/maliang/yuanfang-release/main/latest.json
@@ -8,20 +8,65 @@ https://raw.githubusercontent.com/maliang/yuanfang-release/main/latest.json
 
 > 本仓库只发布可执行发行产物与更新清单，不包含私有源码。源码仓库：`git@github.com:maliang/yuanfang-rs.git`（私有）。
 
+## 三端资产矩阵（CLI + Web 一体）
+
+每个平台归档包同时包含 **`yf` CLI** 与 **内嵌 Web 控制台**（`yf serve` 提供 `/`、`/app.js`、`/style.css`，无需额外安装前端运行时），并附带 `README.md`、`LICENSE`、`VERSION`、`QUICKSTART.md` 与平台启动脚本：
+
+| 平台键（latest.json） | 归档资产命名 | 包内文件 | 启动方式 |
+| --- | --- | --- | --- |
+| `linux-x86_64` | `yf-v<version>-linux-x86_64.tar.gz` | `yf`、`yuanfang`（兼容别名）、`README.md`、`LICENSE`、`VERSION`、`QUICKSTART.md`、`start-web.sh` | `./yf serve` → <http://127.0.0.1:8848> |
+| `windows-x86_64` | `yf-v<version>-windows-x86_64.zip` | `yf.exe`、`yuanfang.exe`（兼容别名）、`README.md`、`LICENSE`、`VERSION`、`QUICKSTART.md`、`start-web.cmd`、`install.ps1` | `yf.exe serve` → <http://127.0.0.1:8848> |
+| `darwin-aarch64` | `yf-v<version>-darwin-aarch64.tar.gz` | 同 Linux（macOS Apple Silicon） | `./yf serve` → <http://127.0.0.1:8848> |
+| `darwin-x86_64` | `yf-v<version>-darwin-x86_64.tar.gz` | 同 Linux（macOS Intel） | `./yf serve` → <http://127.0.0.1:8848> |
+
+每个归档同时发布 `*.sha256` 校验文件，Release 另附汇总 `SHA256SUMS`。历史 `v0.1.0` 仅有 `darwin-aarch64` 裸二进制 `yuanfang-v0.1.0-darwin-aarch64`（旧格式，更新器仍兼容读取）。
+
+### 安装与运行
+
+**Linux / macOS：**
+
+```bash
+# 以 v0.1.1 / linux-x86_64 为例（macOS 换成 darwin-aarch64 或 darwin-x86_64）
+curl -fLO https://github.com/maliang/yuanfang-release/releases/download/v0.1.1/yf-v0.1.1-linux-x86_64.tar.gz
+curl -fLO https://github.com/maliang/yuanfang-release/releases/download/v0.1.1/yf-v0.1.1-linux-x86_64.tar.gz.sha256
+sha256sum -c yf-v0.1.1-linux-x86_64.tar.gz.sha256   # macOS 可用 shasum -a 256 -c
+tar -xzf yf-v0.1.1-linux-x86_64.tar.gz
+cd yf-v0.1.1-linux-x86_64
+./yf --help
+./yf serve --data-dir ~/.yuanfang-rs
+# 浏览器打开 http://127.0.0.1:8848/ 使用 Web 控制台
+```
+
+**Windows（PowerShell）：**
+
+```powershell
+Invoke-WebRequest -Uri https://github.com/maliang/yuanfang-release/releases/download/v0.1.1/yf-v0.1.1-windows-x86_64.zip -OutFile yf-v0.1.1-windows-x86_64.zip
+Invoke-WebRequest -Uri https://github.com/maliang/yuanfang-release/releases/download/v0.1.1/yf-v0.1.1-windows-x86_64.zip.sha256 -OutFile yf-v0.1.1-windows-x86_64.zip.sha256
+# 校验：Get-FileHash .\yf-v0.1.1-windows-x86_64.zip -Algorithm SHA256 并与 .sha256 内容比对
+Expand-Archive .\yf-v0.1.1-windows-x86_64.zip -DestinationPath .
+cd yf-v0.1.1-windows-x86_64
+.\yf.exe --help
+.\yf.exe serve
+# 或运行 .\start-web.cmd；浏览器打开 http://127.0.0.1:8848/
+# 可选安装到用户目录：powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+`yuanfang` / `yuanfang.exe` 为兼容旧命令的别名，与 `yf` 功能完全一致。
+
 ## latest.json 字段规范
 
 ```json
 {
-  "version": "0.1.0",
-  "tag": "v0.1.0",
-  "published_at": "2026-12-22T00:00:00Z",
+  "version": "0.1.1",
+  "tag": "v0.1.1",
+  "published_at": "2026-12-22T10:00:00Z",
   "notes": "版本更新说明",
   "min_version": "0.1.0",
   "assets": {
     "darwin-aarch64": {
-      "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.1.0/yf-v0.1.0-darwin-aarch64",
+      "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.1.1/yf-v0.1.1-darwin-aarch64.tar.gz",
       "sha256": "<64 位十六进制小写 sha256>",
-      "size": 12151600
+      "size": 12168080
     }
   }
 }
@@ -32,60 +77,64 @@ https://raw.githubusercontent.com/maliang/yuanfang-release/main/latest.json
 - `published_at`：UTC RFC3339 发布时间。
 - `notes`：给用户看的更新说明（纯文本/Markdown）。
 - `min_version`（可选）：最低可直接更新的当前版本；低于此版本的客户端需手动下载完整安装包。
-- `assets`（必填，按平台对象）：键为平台标识，值为 `{url, sha256, size}`：
-  - `url`：必须为 HTTPS、公网主机（默认白名单 `github.com` / `raw.githubusercontent.com` / `objects.githubusercontent.com` / `release-assets.githubusercontent.com` / `codeload.github.com`）；禁止回环/私网/IP 字面量。
+- `assets`（必填，按平台对象）：键与客户端 `current_platform()` 一致：`darwin-aarch64`、`darwin-x86_64`、`linux-x86_64`、`windows-x86_64`（可扩展其它平台，最多 64 个）；值为 `{url, sha256, size}`：
+  - `url`：必须为 HTTPS、公网主机（默认白名单 `github.com` / `raw.githubusercontent.com` / `objects.githubusercontent.com` / `release-assets.githubusercontent.com` / `codeload.github.com`）；禁止回环/私网/IP 字面量。指向该平台归档包（tar.gz/zip，含 CLI+Web）。
   - `sha256`：64 位十六进制，客户端下载后强制校验。
   - `size`：字节数，客户端强制校验大小与下载上限（默认 200 MiB）。
 
-## 版本 / 资产命名规范
+## 发布流程（推荐：GitHub Actions 多平台矩阵）
 
-- 版本：`MAJOR.MINOR.PATCH`，Git tag 为 `v<version>`（例如 `v0.1.0`）。
-- 平台标识：`<os>-<arch>`，目前客户端支持自动替换的平台：
-  - `darwin-aarch64`（macOS Apple Silicon）
-  - `darwin-x86_64`（macOS Intel）
-  - `linux-x86_64`
-  - `linux-aarch64`
-  - `windows-x86_64`（清单可发布，但客户端不会原地替换运行中的 exe，需手动安装）
-- 资产文件名：`yf-v<version>-<platform>`（Windows 为 `yf-v<version>-windows-x86_64.exe`），内容为可直接执行的 release 二进制（非归档包）。历史 `v0.1.0` 资产仍使用旧命名 `yuanfang-v0.1.0-*`，其 `latest.json` 记录保持不变。
-- 发布时必须先上传 GitHub Release 资产，再让 `latest.json` 中的 URL/sha256/size 与之对应；`latest.json` 始终指向当前版本可用资产。
+正式发布在源码仓库 `maliang/yuanfang-rs` 使用 `.github/workflows/release.yml`：
 
-## 发布步骤
+1. 更新 `Cargo.toml` 的 `version` 并提交到 `master`；
+2. 触发方式二选一：
+   - 推送 tag：`git tag v<version> && git push origin v<version>`；
+   - 或在 Actions 页面 / CLI 手动触发：`gh workflow run release.yml --repo maliang/yuanfang-rs --ref master -f version=<version>`；
+3. 工作流在 ubuntu（linux-x86_64）、macos-14（darwin-aarch64 + darwin-x86_64 交叉/双目标构建）、windows（windows-x86_64）矩阵执行 `cargo build --release --locked`，由 `scripts/package-release.py` 打包归档并生成 sha256；
+4. `publish` job 校验四个平台资产齐全与 sha256，上传到本仓库 GitHub Release `v<version>`，再用 `scripts/update-latest.py` **原子生成/合并 `latest.json`**（要求四平台齐全才写入；同版本补发时保留已有其它平台条目）并推送 `main`；
+5. 在 `maliang/yuanfang-rs` 仓库需配置 Actions secret **`YF_RELEASE_TOKEN`**：对 `maliang/yuanfang-release` 有 `repo` 写权限的 token（本仓库 PRIVATE secrets 不提交到公开仓库）。
 
-在已安装 `cargo`、`git`、`gh`（已登录且有 `repo` scope）、`python3` 的机器上：
+工作流不会在单机上伪造未构建平台；任一平台构建失败则不会进入发布步骤，`latest.json` 保持不变。
+
+### 本地单平台补充脚本
 
 ```bash
-# 1) 克隆本发行仓库（建议与 yuanfang-rs 源码仓库同级）
 git clone git@github.com:maliang/yuanfang-release.git
 cd yuanfang-release
-
-# 2) 更新元芳版本号并提交/验证源码后执行发布脚本
-#    脚本会：cargo build --release --locked → 计算 sha256/size → 创建/更新 GitHub Release 并上传当前平台资产
-#          → 生成/更新 latest.json → 提交并推送 main
-scripts/publish-release.sh --repo-dir ../yuanfang-rs --version 0.1.0
-
-# 可选参数：--platform darwin-aarch64 --notes "..." --min-version 0.1.0 --release-dir .
+scripts/publish-release.sh --repo-dir ../yuanfang-rs --version <x.y.z> \
+  --notes "更新说明" --min-version 0.1.0
 ```
 
-手动发布等价流程：
+- 仅构建**当前机器平台**（`cargo build --release --locked`）→ `scripts/package-release.py` 打包 `yf-v<version>-<platform>.tar.gz/.zip` + `.sha256` → 上传 GitHub Release → `scripts/update-latest.py` 合并更新 `latest.json`（同版本保留其它平台条目）→ 提交推送 `main`。
+- 需要完整三端发布时请使用上面的 Actions 工作流，不要用单机脚本伪造其它平台。
+
+### 校验方式
 
 ```bash
-(cd ../yuanfang-rs && cargo build --release --locked)
-cp ../yuanfang-rs/target/release/yf /tmp/yf-v0.2.0-darwin-aarch64
-gh release create v0.2.0 /tmp/yf-v0.2.0-darwin-aarch64 \
-  --repo maliang/yuanfang-release --title "元芳 v0.2.0" --notes "更新说明"
-# 计算 sha256/size，更新 latest.json 的 version/tag/published_at/notes/min_version/assets，提交推送 main
+# 1) latest.json 可公开匿名访问且为合法 JSON
+curl -fsSL https://raw.githubusercontent.com/maliang/yuanfang-release/main/latest.json | python3 -m json.tool
+
+# 2) 下载资产并核对 sha256 / 大小（示例 darwin-aarch64）
+TAG=v0.1.1; PLAT=darwin-aarch64
+curl -fLO "https://github.com/maliang/yuanfang-release/releases/download/$TAG/yf-$TAG-$PLAT.tar.gz"
+shasum -a 256 -c "yf-$TAG-$PLAT.tar.gz.sha256"   # Linux 用 sha256sum -c
+wc -c "yf-$TAG-$PLAT.tar.gz"                      # 与 latest.json 的 size 对比
+
+# 3) 查看 Release 三端资产与 sha256 文件
+gh release view "$TAG" --repo maliang/yuanfang-release
 ```
 
-发布检查清单：
+## 客户端更新支持范围与限制
 
-- [ ] 资产已上传且匿名 HTTPS 可下载，大小与 sha256 与 `latest.json` 一致。
-- [ ] `latest.json` 为合法 JSON，raw URL 可公开访问（`curl -fsSL https://raw.githubusercontent.com/maliang/yuanfang-release/main/latest.json`）。
-- [ ] `yf update check`（兼容别名 `yuanfang update check` 等价）能显示当前版本与最新版本；版本比较正确（`version` > 客户端版本才提示更新）。
-- [ ] 仓库保持 PUBLIC；不要提交密钥、token 或私有源码。
+- **检查**：`yf update check [--json]`（兼容 `yuanfang update check`）按当前编译平台键选择 `latest.json` 的 `assets` 条目；`GET /update/status`、`GET /update/check` 等价。
+- **Linux / macOS（自动替换，完整回滚）**：`yf update apply --yes [--no-restart]`（管理员/显式确认）下载归档 → 强制校验大小与 sha256 → 在内存中从 tar.gz 提取 `yf`（限制成员数与解压大小，不落盘解包，兼容旧版裸二进制）→ 校验目标文件/目录可写 → 原子替换并备份旧版到 `updates/backups/` → 替换后校验失败自动回滚；安排重启时复用内置发行更新重启助手（健康检查失败自动切回上一 release）。`config.json update.auto_apply=true` 可开启后台自动更新（默认关闭）。
+- **Windows（下载校验 + 手动替换）**：`update check` 可正常匹配 `windows-x86_64` 资产；`update apply` 会明确返回“不支持原地自动替换（运行中的 exe 无法原子覆盖）”，并给出 zip 下载地址与步骤。手动升级：下载 `yf-v<version>-windows-x86_64.zip` 与 `.sha256` → 校验 → 退出元芳 → 解压并用新 `yf.exe` 覆盖原文件（或运行 `install.ps1` 覆盖安装）。
+- **安全约束**：清单与资产仅 HTTPS + 白名单公网主机；禁止回环/私网/IP 字面量；清单禁止重定向，资产下载最多 3 次重定向并逐跳复验与公网地址钉住；强制大小上限与 sha256 校验；不经 shell 执行；更新请求失败不影响守护进程。
+- **最低版本**：当前版本低于 `min_version` 时提示手动下载完整安装包；`auto_apply` 默认关闭。
 
-## 客户端使用
+## 客户端使用（配置与入口）
 
-- 配置：`config.json` 的 `update` 段（旧配置缺省使用默认值）：
+- `config.json` 的 `update` 段（旧配置缺省使用默认值）：
   - `enabled=true`、`manifest_url` 默认本仓库 raw `latest.json`，也支持配置 `repo`/`channel` 生成地址；
   - `timeout_secs=15`、`auto_check=true`、`check_interval_secs=21600`；
   - `auto_apply=false`（默认谨慎关闭；开启后自动下载校验并替换当前可执行文件、受控重启）；
@@ -93,7 +142,14 @@ gh release create v0.2.0 /tmp/yf-v0.2.0-darwin-aarch64 \
 - CLI：`yf update check [--json]`（只读）、`yf update apply --yes [--no-restart]`（管理员/显式确认）；`yuanfang` 为等价兼容别名。
 - HTTP：`GET /update/status`、`GET /update/check`、`POST /update/apply`（管理员并审计）。
 - Web：顶栏版本/更新按钮与「设置 → 版本更新」显示当前版本、有可用更新提示、检查更新、立即更新（member 只读）。
-- 安全：仅 HTTPS 公网白名单主机，禁用清单重定向；资产下载限制重定向与大小、强制 sha256；替换可执行文件前确认目标路径与权限，原子替换并备份旧版，失败自动回滚；不经 shell 执行。
+
+## 发布检查清单
+
+- [ ] 四个平台资产（win/linux/mac arm64/mac x86_64）均已上传，归档包含 `yf` CLI 与内嵌 Web（`yf serve` 可访问 Web 控制台），并附 `.sha256` 与 `SHA256SUMS`。
+- [ ] 资产匿名 HTTPS 可下载，大小与 sha256 与 `latest.json` 一致。
+- [ ] `latest.json` 为合法 JSON，包含全部平台 `assets` 条目且 raw URL 可公开访问。
+- [ ] 在可用平台实际运行 `yf --help`、`yf serve`，并验证 `yf update check/apply` 的平台资产选择（mock/端到端测试覆盖）。
+- [ ] 仓库保持 PUBLIC；不要提交密钥、token 或私有源码。
 
 ## 链接
 
