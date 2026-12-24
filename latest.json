@@ -1,29 +1,29 @@
 {
-  "version": "0.1.1",
-  "tag": "v0.1.1",
-  "published_at": "2026-12-22T10:04:06Z",
-  "notes": "元芳 v0.1.1 三端发行：Linux x86_64 / Windows x86_64 / macOS arm64+x86_64 同时提供 yf CLI 与内嵌 Web 控制台（yf serve），归档含兼容别名、README/LICENSE/VERSION、sha256 校验；更新器支持 tar.gz 内存提取与回滚，Windows 提供 zip 下载校验+手动替换说明。",
+  "version": "0.2.0",
+  "tag": "v0.2.0",
+  "published_at": "2026-12-24T04:34:38Z",
+  "notes": "元芳 v0.2.0 发行：核心能力 seam 化（LLM 协议适配器、ToolHandler、SessionStore/StateStore、Workspace/ProcessRunner/SandboxPolicy、WebFetch/审批策略）、插件隔离运行时/脚手架/升级回滚/签名校验、Playwright Web E2E 门禁、互联 TLS/反代指引与负向测试、可选云端 yf-cloud/yf-edge 与本地 /cloud 接入；selfmod 已移除，HTTP API 统一根路径。破坏性提示：插件清单兼容/依赖校验生效；云控制面数据库自动迁移 v4，prod 需提供 YF_CLOUD_STRIPE_WEBHOOK_SECRET（键名，值由密钥管理注入）。平台限制：Linux/macOS 支持自动替换+旧版备份+失败回滚；Windows 仅下载 zip 校验 sha256 后手动替换 yf.exe/install.ps1，不支持自动原地替换/自动回滚；桌面原生壳本期不引入。升级前请备份数据目录；完整说明见 docs/release-notes-v0.2.0.md。",
   "min_version": "0.1.0",
   "assets": {
     "darwin-aarch64": {
-      "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.1.1/yf-v0.1.1-darwin-aarch64.tar.gz",
-      "sha256": "80fb6f6b5cf47dc85490333bb53c536f1f858e55be237af4dfac38d0f492e95d",
-      "size": 5695849
+      "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.2.0/yf-v0.2.0-darwin-aarch64.tar.gz",
+      "sha256": "8924494b20caee85032d64267ef0ba707b950eb342510588bae41bba87ce206c",
+      "size": 6261755
     },
     "darwin-x86_64": {
-      "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.1.1/yf-v0.1.1-darwin-x86_64.tar.gz",
-      "sha256": "199c17e6fbde584072b9b51116b9da38b4e2134ae9059c09b93ebd3de05917e1",
-      "size": 6123583
+      "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.2.0/yf-v0.2.0-darwin-x86_64.tar.gz",
+      "sha256": "ebb7f2d797e3b24f6c0f5117c57525c11c9343959170f4b860308d18472ec50c",
+      "size": 6752309
     },
     "linux-x86_64": {
-      "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.1.1/yf-v0.1.1-linux-x86_64.tar.gz",
-      "sha256": "0dfe6048446f0cc6fc8d1dcce61c36bc6b30b917ae2fd858604a04d4d5fc1910",
-      "size": 6124891
+      "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.2.0/yf-v0.2.0-linux-x86_64.tar.gz",
+      "sha256": "05d054dd3062c7e1f764c59430c856874a1eb593bc65b08c4d7e097eca3c510f",
+      "size": 6751214
     },
     "windows-x86_64": {
-      "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.1.1/yf-v0.1.1-windows-x86_64.zip",
-      "sha256": "d18e8a42a792a1f2030672af38b6fae1041dce2e72fbd7e02c71aa8f775f68af",
-      "size": 12795358
+      "url": "https://github.com/maliang/yuanfang-release/releases/download/v0.2.0/yf-v0.2.0-windows-x86_64.zip",
+      "sha256": "be9c59a9ed5fb8d0e492faa4e785dee58972ed4fe90c5eddaf1c150e5e616a34",
+      "size": 14188109
     }
   }
 }
